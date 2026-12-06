@@ -1,16 +1,16 @@
 # NAME: OpenAI
 # REPO: https://github.com/sean-root/network
-# UPDATED: 2026-12-05T10:43:01Z
-# CHANGED: 2026-12-05T10:43:01Z
+# UPDATED: 2026-12-06T10:24:23Z
+# CHANGED: 2026-12-06T10:24:23Z
 # SOURCE: https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps
 # SOURCE: https://openai.com/chatgpt-voice.json
 # DOMAIN: 18
 # DOMAIN-SUFFIX: 34
 # DOMAIN-KEYWORD: 1
 # DOMAIN-WILDCARD: 1
-# IP-CIDR: 596
+# IP-CIDR: 605
 # IP-ASN: 1
-# TOTAL: 651
+# TOTAL: 660
 
 # DOMAIN
 DOMAIN,register.appattest.apple.com
@@ -454,6 +454,7 @@ IP-CIDR,52.180.153.90/32,no-resolve
 IP-CIDR,52.182.134.239/32,no-resolve
 IP-CIDR,52.187.232.160/32,no-resolve
 IP-CIDR,52.188.65.158/32,no-resolve
+IP-CIDR,52.188.105.61/32,no-resolve
 IP-CIDR,52.188.151.95/32,no-resolve
 IP-CIDR,52.190.199.20/32,no-resolve
 IP-CIDR,52.225.92.238/32,no-resolve
@@ -576,6 +577,8 @@ IP-CIDR,134.138.49.233/32,no-resolve
 IP-CIDR,134.138.50.85/32,no-resolve
 IP-CIDR,134.138.50.120/32,no-resolve
 IP-CIDR,134.138.50.121/32,no-resolve
+IP-CIDR,134.138.50.163/32,no-resolve
+IP-CIDR,134.138.50.173/32,no-resolve
 IP-CIDR,134.138.50.190/32,no-resolve
 IP-CIDR,134.138.50.236/32,no-resolve
 IP-CIDR,134.138.52.114/32,no-resolve
@@ -601,10 +604,16 @@ IP-CIDR,158.158.47.203/32,no-resolve
 IP-CIDR,158.158.50.123/32,no-resolve
 IP-CIDR,158.158.54.76/32,no-resolve
 IP-CIDR,158.158.72.151/32,no-resolve
+IP-CIDR,158.158.72.175/32,no-resolve
+IP-CIDR,158.158.72.202/32,no-resolve
 IP-CIDR,158.158.96.28/32,no-resolve
 IP-CIDR,158.158.98.53/32,no-resolve
 IP-CIDR,158.158.101.5/32,no-resolve
 IP-CIDR,158.158.104.5/32,no-resolve
+IP-CIDR,172.128.34.220/32,no-resolve
+IP-CIDR,172.128.34.221/32,no-resolve
+IP-CIDR,172.128.34.224/32,no-resolve
+IP-CIDR,172.128.34.225/32,no-resolve
 IP-CIDR,172.132.24.11/32,no-resolve
 IP-CIDR,172.166.108.88/32,no-resolve
 IP-CIDR,172.167.99.101/32,no-resolve
