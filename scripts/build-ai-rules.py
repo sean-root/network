@@ -151,8 +151,9 @@ def openai_voice():
 
 
 def anthropic_ips():
-    text = fetch(ANTHROPIC_IPS + ".md").split("Phased out", 1)[0]
-    rules = [normalize("IP-CIDR", c) for c in re.findall(r"`([0-9a-fA-F:.]+/\d+)`", text)]
+    sections = re.split(r"(?im)^#+ +Phased[- ]out\b", fetch(ANTHROPIC_IPS + ".md"), maxsplit=1)
+    require(len(sections) == 2, "Anthropic IP page: phased-out section not found")
+    rules = [normalize("IP-CIDR", c) for c in re.findall(r"(?m)(?:^|`)([0-9a-fA-F:.]+/\d+)(?:$|`)", sections[0])]
     require(any(k == "IP-CIDR" for k, _ in rules) and any(k == "IP-CIDR6" for k, _ in rules),
             "Anthropic IP page: missing IPv4 or IPv6 ranges")
     return Section(f"Anthropic 官方：{ANTHROPIC_IPS}", rules, ANTHROPIC_IPS)
