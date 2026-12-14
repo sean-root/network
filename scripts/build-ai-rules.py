@@ -14,6 +14,7 @@ import json
 import pathlib
 import re
 import subprocess
+import sys
 import time
 import urllib.request
 
@@ -255,6 +256,11 @@ def merge(sections):
 
 TYPE_ORDER = ("DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-WILDCARD", "DOMAIN-REGEX",
               "IP-CIDR", "IP-CIDR6", "IP-ASN")
+CORE_SUFFIXES = {
+    "Anthropic": ("anthropic.com", "claude.ai", "claude.com"),
+    "OpenAI": ("openai.com", "chatgpt.com"),
+}
+
 
 def regex_to_wildcard(pattern):
     wildcard = re.sub(r"\\S\+|\\w\+|\\d\+|\.\+|\.\*|\[\^\.\]\+|\[[a-z0-9\\-]+\]\+", "*",
@@ -296,6 +302,50 @@ def format_rule(kind, value, target):
     if target == "mihomo":
         return "  - " + (f"'{text}'" if kind == "DOMAIN-REGEX" else text)
     return text
+
+
+def validate_update(path, old, new):
+    target = path.parent.name
+
+    def reject(reason):
+        print(f"error: {path.relative_to(ROOT)}: {reason}. Keeping all previous rule sets.", file=sys.stderr)
+        raise SystemExit(2)
+
+    def read_rules(text, version):
+        if not text:
+            reject(f"{version} file missing or empty")
+        totals = re.findall(r"^# TOTAL: (\d+)$", text, re.M)
+        body = [line for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+        if target == "mihomo":
+            if not body or body[0] != "payload:":
+                reject(f"{version} file missing payload")
+            body = body[1:]
+        rules = set()
+        for line in body:
+            raw = line.strip().removeprefix("- ")
+            match = re.fullmatch(r"'(DOMAIN-REGEX),(.+)'", raw) or RULE_LINE.match(raw)
+            if not match or line != format_rule(*match.groups(), target):
+                reject(f"invalid {version} rule: {line!r}")
+            rules.add(match.groups())
+        if not rules or len(body) != len(rules) or totals != [str(len(rules))]:
+            reject(f"{version} file: TOTAL={totals}, {len(body)} rows, {len(rules)} unique rules")
+        return rules
+
+    previous = read_rules(old, "previous")
+    current = read_rules(new, "generated")
+    required = {("DOMAIN-SUFFIX", host) for host in CORE_SUFFIXES[path.stem]}
+    required.update(rule for rule in previous if rule[0] == "IP-ASN")
+    missing = required - current
+    if missing:
+        reject("missing required rules: " + ", ".join(f"{k},{v}" for k, v in sorted(missing)))
+
+    # Count removals against the previous group, even if additions offset them.
+    for prefix, label, limit in (("DOMAIN", "domain", 15), ("IP-CIDR", "IP", 20)):
+        baseline = {rule for rule in previous if rule[0].startswith(prefix)}
+        removed = baseline - current
+        if len(removed) * 100 > len(baseline) * limit:
+            examples = ", ".join(f"{k},{v}" for k, v in sorted(removed)[:5])
+            reject(f"removed {len(removed)}/{len(baseline)} {label} rules (limit {limit}%): {examples}")
 
 
 def without_stamps(text):
@@ -354,10 +404,6 @@ def render_file(name, sections, target, updated, notes):
             counts.append(f"# {kind}: {len(values)}")
             body += ["", comment + kind] + [format_rule(kind, v, target) for v in values]
     total = sum(len(v) for v in groups.values())
-    if path.exists():
-        previous = re.search(r"^# TOTAL: (\d+)$", path.read_text(encoding="utf-8"), re.M)
-        require(not previous or total >= int(previous.group(1)) * 0.8,
-                f"{path.relative_to(ROOT)}: {total} rules, down from {previous and previous.group(1)}")
     sources = [f"# SOURCE: {s.url}" for s in sections if s.official and s.url]
     header = [f"# NAME: {name}", f"# REPO: {REPO}", f"# UPDATED: {updated}", *sources, *counts, f"# TOTAL: {total}"]
     if target == "mihomo":
@@ -395,6 +441,9 @@ def main():
     outputs = [render_file(name, sections, target, updated, notes)
                for name, sections in (("Anthropic", anthropic), ("OpenAI", openai))
                for target in ("surge", "mihomo")]
+    for path, text, _ in outputs:
+        old = path.read_text(encoding="utf-8") if path.exists() else ""
+        validate_update(path, old, text)
     for path, text, total in outputs:
         path.write_text(text, encoding="utf-8")
         print(f"{path.relative_to(ROOT)}: {total} rules")
