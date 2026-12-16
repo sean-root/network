@@ -1,16 +1,16 @@
 # NAME: OpenAI
 # REPO: https://github.com/sean-root/network
-# UPDATED: 2026-12-15T21:42:43Z
-# CHANGED: 2026-12-14T13:44:50Z
+# UPDATED: 2026-12-16T13:29:40Z
+# CHANGED: 2026-12-16T13:29:40Z
 # SOURCE: https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps
 # SOURCE: https://openai.com/chatgpt-voice.json
 # DOMAIN: 18
-# DOMAIN-SUFFIX: 34
+# DOMAIN-SUFFIX: 35
 # DOMAIN-KEYWORD: 1
 # DOMAIN-REGEX: 1
 # IP-CIDR: 861
 # IP-ASN: 1
-# TOTAL: 916
+# TOTAL: 917
 
 payload:
   # DOMAIN
@@ -59,6 +59,7 @@ payload:
   - DOMAIN-SUFFIX,observeit.net
   - DOMAIN-SUFFIX,openai.com
   - DOMAIN-SUFFIX,openai.org
+  - DOMAIN-SUFFIX,openaifoundation.org
   - DOMAIN-SUFFIX,openaimerge.com
   - DOMAIN-SUFFIX,searchgpt.com
   - DOMAIN-SUFFIX,segment.io
